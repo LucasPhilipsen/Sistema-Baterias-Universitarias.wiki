@@ -47,7 +47,7 @@ A versão usada nesta documentação corresponde à `main` no commit `3aafadd`.
 | SCRUM-30 a SCRUM-32 — Modelo, backend e telas de estoque | Felipe/Pedro, conforme cada card | A fazer |
 | SCRUM-33 — Validar estoque | Giovani | A fazer |
 | SCRUM-34 — Contratos e integração entre módulos | Giovani | A fazer |
-| SCRUM-35 — Wiki inicial | Giovani | Em andamento |
+| SCRUM-35 — Wiki inicial | Giovani | Concluído |
 
 Os estados representam a consulta desta data, não uma atualização automática. O quadro do Jira continua sendo a referência operacional. A SCRUM-34 já pode avançar no alinhamento dos contratos; a verificação final depende das telas integradas.
 
