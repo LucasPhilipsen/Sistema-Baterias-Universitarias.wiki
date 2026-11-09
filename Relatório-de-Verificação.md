@@ -1,4 +1,4 @@
-# Relatório de Verificação — SCRUM-25: Testes de Autenticação, Sessão e Permissões
+# Relatório de Verificação
 
 - **Tarefa:** SCRUM-25 (subtarefa da história SCRUM-10 — Acessar o sistema com perfil de usuário)
 - **Responsável pelos testes:** Lucas
