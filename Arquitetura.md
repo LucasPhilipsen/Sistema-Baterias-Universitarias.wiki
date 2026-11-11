@@ -2,51 +2,35 @@
 
 [Início](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/wiki/Home) · [Execução local](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/wiki/Execucao-local) · [Requisitos e entregas](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/wiki/Requisitos-e-entregas)
 
-**Versão documentada: 06/11/2026.** A arquitetura abaixo descreve a base existente e o módulo de autenticação da API. Os módulos de ensaios, instrumentos e movimentações serão acrescentados conforme suas implementações.
+**Versão documentada: 11/11/2026.** Interface, API e PostgreSQL integram autenticação, ensaios e estoque. O backend usa classes de entidades, serviços, repositórios e controllers.
 
 ## Componentes
 
 ```mermaid
 flowchart TB
-  subgraph navegador["Navegador"]
-    UI["React + Vite<br/>Navegação e componentes"]
-  end
-  HTTP["Cliente HTTP de verificação"]
-  subgraph backend["Backend Node.js + Express"]
-    R["Rotas e middlewares"]
-    C["AuthController"]
-    S["AuthService"]
-    P["SenhaService<br/>scrypt"]
-    UR["UsuarioRepository"]
-    SR["SessaoRepository"]
-    R --> C --> S
-    S --> P
-    S --> UR
-    S --> SR
-  end
-  DB[("PostgreSQL<br/>usuarios e sessoes")]
-  UI -. "Integração da SCRUM-24 pendente" .-> R
-  HTTP -->|"HTTP / JSON"| R
-  UR -->|"SQL via pg"| DB
-  SR -->|"SQL via pg"| DB
+  UI["React: acesso, agenda e estoque"] -->|"session.request /api"| R["Express: autenticação e autorização"]
+  R --> C["Controllers de acesso, ensaios e estoque"]
+  C --> S["Serviços e entidades de domínio"]
+  S --> P["Repositórios SQL parametrizados / pg"]
+  P --> DB[("PostgreSQL: usuarios, sessoes, ensaios, tipos_instrumentos e instrumentos")]
 ```
 
-No desenvolvimento, o Vite encaminha `/api` para o backend em `http://localhost:3000`. Na versão atual, as páginas iniciais da interface ainda não executam as operações de autenticação. É possível verificar a API diretamente por HTTP.
+No desenvolvimento, o Vite encaminha `/api` para o backend em `http://localhost:3000`. As páginas usam o cliente autenticado compartilhado. Consultas são permitidas aos dois perfis; alterações exigem diretoria também na API.
 
 ## Organização dos arquivos
 
 | Local | Responsabilidade |
 | --- | --- |
-| `frontend/src/App.jsx` | Layout, navegação e páginas iniciais |
+| `frontend/src/App.jsx` | Layout, navegação e rotas protegidas de ensaios e estoque |
 | `frontend/src/components/` | Componentes visuais compartilhados |
 | `frontend/src/services/http.js` | Requisições e respostas JSON |
 | `backend/server.js` | Inicialização do servidor |
 | `backend/src/app.js` | Configuração do Express e registro das rotas |
 | `backend/src/routes/` | Endereços e sequência dos middlewares/controllers |
 | `backend/src/controllers/` | Leitura da requisição e montagem da resposta |
-| `backend/src/services/` | Regras de autenticação, sessão e verificação de senha |
+| `backend/src/services/` | Regras de autenticação, ensaios, tipos, unidades e estoque |
 | `backend/src/repositories/` | Consultas SQL parametrizadas |
-| `backend/src/entities/` | Modelo de domínio `Usuario` |
+| `backend/src/entities/` | Entidades `Usuario`, `Ensaio`, `TipoInstrumento` e `Instrumento` |
 | `backend/src/config/` | Ambiente, conexão e composição dos serviços |
 | `database/` | Scripts de estrutura, dados fictícios e testes SQL |
 
@@ -112,7 +96,7 @@ sequenceDiagram
   end
 ```
 
-O navegador guardará o cookie `bateria_sessao` e o enviará nas requisições seguintes à mesma origem. `GET /api/auth/me` passa pelo middleware de autenticação, que consulta a sessão e preenche `req.usuario`. No logout, o repositório remove a sessão e o controller limpa o cookie.
+O navegador guarda o cookie `bateria_sessao` e o enviará nas requisições seguintes à mesma origem. `GET /api/auth/me` passa pelo middleware de autenticação, que consulta a sessão e preenche `req.usuario`. No logout, o repositório remove a sessão e o controller limpa o cookie.
 
 ## Persistência e permissões
 
@@ -120,10 +104,32 @@ O navegador guardará o cookie `bateria_sessao` e o enviará nas requisições s
 | --- | --- | --- |
 | `usuarios` | Identificação, nome, e-mail, hash de senha e perfil | E-mail único e normalizado; perfis `DIRETORIA` e `INTEGRANTE` |
 | `sessoes` | Hash do token, usuário e expiração | Vínculo com usuário, expiração absoluta e remoção em cascata ao excluir o usuário |
+| `ensaios` | Instante, local, descrição e situação | Data com fuso; cancelamento mantém o registro e impede edição |
+| `tipos_instrumentos` | Nome do tipo | Unicidade sem diferenciar maiúsculas/minúsculas |
+| `instrumentos` | Tipo, identificação, situação e observações | Identificação global única, chave estrangeira e situações controladas |
 
 Uma sessão dura oito horas. O token original fica no cookie; o banco armazena seu hash SHA-256. Senhas são conferidas com scrypt, salt próprio e comparação por `timingSafeEqual`. O cookie usa `HttpOnly`, `SameSite=Lax` e `Secure` quando o ambiente é de produção.
 
 Os middlewares verificam autenticação, perfil de diretoria e acesso ao próprio usuário. Os responsáveis pelos próximos módulos deverão aplicá-los às suas rotas e conferir a propriedade dos recursos em seus serviços. Uma confirmação ou empréstimo, por exemplo, exige verificar a quem o registro pertence.
+
+## Classes dos módulos
+
+| Módulo | Classes principais |
+| --- | --- |
+| Ensaios | Ensaio, EnsaioService, EnsaioRepository e EnsaioController |
+| Tipos | TipoInstrumento, TipoInstrumentoService, TipoInstrumentoRepository e TipoInstrumentoController |
+| Unidades | Instrumento, InstrumentoService, InstrumentoRepository e InstrumentoController |
+| Resumo do estoque | EstoqueService, EstoqueController e agregações do InstrumentoRepository |
+
+Controllers recebem HTTP; serviços aplicam regras; entidades validam o domínio e
+repositórios persistem os dados. Atualizações de ensaios e troca de tipo de unidade
+usam transação e bloqueio da linha para conferir a situação atual. Unidades
+emprestadas ou em manutenção não podem trocar de tipo. Somente disponíveis entram
+na contagem disponível; tipos zerados também aparecem.
+
+A interface interpreta e apresenta ensaios em America/Sao_Paulo; API e banco
+trabalham com o instante e a API devolve UTC. Confirmar participação e registrar
+presença são funcionalidades futuras, distintas do cadastro de ensaios.
 
 ## Referências da implementação
 

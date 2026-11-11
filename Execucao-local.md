@@ -2,7 +2,7 @@
 
 [Início](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/wiki/Home) · [Arquitetura](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/wiki/Arquitetura) · [Requisitos e entregas](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/wiki/Requisitos-e-entregas)
 
-As instruções abaixo correspondem à versão da `main` após a SCRUM-23. Os exemplos usam **PowerShell**, Node.js 24 LTS e PostgreSQL 18 local. O acesso pela API está implementado; a integração da tela de login está em desenvolvimento na SCRUM-24.
+As instruções correspondem à entrega integrada da Sprint 2, em 11/11/2026. Os exemplos usam **PowerShell**, Node.js 24 LTS e PostgreSQL 18 local. Login, agenda e estoque funcionam pela interface e pela API.
 
 ## 1. Obter o projeto
 
@@ -23,6 +23,8 @@ Para um banco novo:
 createdb -h localhost -p 5432 -U postgres bateria_db
 psql -X -h localhost -p 5432 -U postgres -d bateria_db -v ON_ERROR_STOP=1 -f database/001-criar-usuarios.sql
 psql -X -h localhost -p 5432 -U postgres -d bateria_db -v ON_ERROR_STOP=1 -f database/002-criar-sessoes.sql
+psql -X -h localhost -p 5432 -U postgres -d bateria_db -v ON_ERROR_STOP=1 -f database/003-criar-ensaios.sql
+psql -X -h localhost -p 5432 -U postgres -d bateria_db -v ON_ERROR_STOP=1 -f database/004-criar-instrumentos.sql
 psql -X -h localhost -p 5432 -U postgres -d bateria_db -v ON_ERROR_STOP=1 -f database/seeds/001-usuarios-desenvolvimento.sql
 ```
 
@@ -104,9 +106,9 @@ Invoke-RestMethod -Uri 'http://localhost:3000/api/auth/logout' -Method Post -Con
 
 O logout retorna `204`, sem corpo. Uma nova consulta a `/auth/me` com essa sessão receberá `401`. Para verificar Diretoria, repita o login com a outra conta. Sessões expiram em oito horas.
 
-No navegador, o frontend deverá usar `/api` pelo proxy local do Vite, sem gravar token ou senha no `localStorage`. Os exemplos e os códigos de erro completos estão no [contrato de autenticação](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/blob/main/docs/autenticacao.md).
+No navegador, o frontend usa `/api` pelo proxy local do Vite, sem gravar token ou senha no `localStorage`. Os exemplos e os códigos de erro completos estão no [contrato de autenticação](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/blob/main/docs/autenticacao.md).
 
-## 6. Executar a interface inicial
+## 6. Executar a interface
 
 Abra outro terminal na raiz do projeto:
 
@@ -116,9 +118,9 @@ npm ci
 npm run dev
 ```
 
-Abra o endereço informado pelo Vite, normalmente `http://localhost:5173`. A base permite navegar por início, acesso, ensaios e instrumentos. As páginas de módulos estão identificadas como em desenvolvimento; ainda não é possível fazer login pela tela desta versão.
+Abra o endereço informado pelo Vite, normalmente `http://localhost:5173`. Entre com uma das contas de demonstração. Em ensaios, a diretoria cadastra, edita e cancela; em instrumentos, cadastra tipos e unidades e consulta o estoque. Integrantes consultam e filtram os dois módulos. Recarregue para conferir a persistência.
 
-O proxy do Vite encaminha `/api` para `http://localhost:3000`. O backend precisa estar em execução nessa porta para a futura integração. Se a porta do backend mudar, ajuste também o destino do proxy.
+O proxy do Vite encaminha `/api` para `http://localhost:3000`. O backend precisa estar em execução nessa porta para as chamadas da interface. Se a porta do backend mudar, ajuste também o destino do proxy.
 
 Para gerar o build da interface, na pasta `frontend/`:
 
@@ -134,7 +136,7 @@ Na pasta `backend/`:
 npm test
 ```
 
-A suíte padrão verifica entidade, hashes, contrato HTTP, sessão e permissões. Os testes HTTP de autenticação usam repositórios em memória. O teste do endpoint de saúde aceita banco disponível ou indisponível; sua aprovação, isoladamente, não comprova conexão com o banco. O teste PostgreSQL de autenticação fica separado e aparece como ignorado na execução padrão.
+A suíte padrão verifica entidade, hashes, contrato HTTP, sessão e permissões. Os testes HTTP de autenticação usam repositórios em memória. O teste do endpoint de saúde aceita banco disponível ou indisponível; sua aprovação, isoladamente, não comprova conexão com o banco. As três integrações PostgreSQL do backend ficam separadas e aparecem como ignoradas na execução padrão.
 
 Na pasta `frontend/`:
 
@@ -142,7 +144,15 @@ Na pasta `frontend/`:
 npm test
 ```
 
-Esses testes verificam o cliente HTTP com respostas controladas. Não representam uma validação do login pelo navegador.
+Os 33 testes unitários cobrem sessão, cliente HTTP, permissões e validações. Para o navegador, instale as dependências do backend e use, em frontend/:
+
+```powershell
+$env:PLAYWRIGHT_CHANNEL = 'chrome'
+npm run test:e2e
+Remove-Item Env:PLAYWRIGHT_CHANNEL
+```
+
+Requer Chrome instalado; alternativamente instale Chromium com `npx playwright install chromium`. A suíte padrão usa persistência em memória. Os cenários integrados que exigem PostgreSQL ficam ignorados sem opt-in.
 
 ### Integração com PostgreSQL
 
@@ -170,6 +180,6 @@ Para repetir, prepare outro banco vazio. O teste recusa nomes fora do prefixo e 
 | Login falha por falta de tabelas | Aplicação de `001-criar-usuarios.sql` e `002-criar-sessoes.sql` |
 | Credenciais de demonstração recusadas | Aplicação do seed e eventual alteração anterior da conta |
 | Resposta `403 ORIGEM_INVALIDA` no navegador | Uso de `/api` pelo proxy, na mesma origem da interface |
-| A página de acesso mostra “em desenvolvimento” | Integração da SCRUM-24 ainda pendente nesta versão |
+| Agenda ou estoque falham por falta de tabelas | Aplicação dos scripts `003` e `004` no banco correto |
 
-As instruções serão atualizadas quando as próximas funcionalidades forem integradas.
+A execução conjunta com PostgreSQL usa banco vazio e descartável com prefixo `bateria_frontend_estoque_test_`, `NODE_ENV=test` e `ESTOQUE_E2E_POSTGRES=1`. Configure `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` e `DB_PASSWORD` no ambiente e execute `npm run test:e2e` em frontend/. Os scripts `001` a `004` e as contas fictícias são aplicados pelo servidor de testes. Não use o banco de trabalho; uma nova rodada exige outro banco vazio. Os comandos completos estão no [guia do frontend](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/blob/main/frontend/README.md#conferência-conjunta--scrum-29-scrum-33-e-scrum-34).

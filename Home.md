@@ -2,13 +2,13 @@
 
 **Processo de Desenvolvimento de Software · Professora Fabíola · Grupo 14**
 
-Esta Wiki acompanha o desenvolvimento do nosso sistema. O registro inicial corresponde à versão disponível na `main` em **06/11/2026**, após a entrega do backend de autenticação. A tela de acesso está em desenvolvimento; ensaios e estoque ainda serão implementados.
+Esta Wiki acompanha o desenvolvimento do nosso sistema. A referência atual é a entrega da Sprint 2, em **11/11/2026**, com acesso por perfil, agenda de ensaios e instrumentos/estoque integrados à interface, à API e ao PostgreSQL.
 
 ## Proposta
 
 Vamos reunir a gestão de integrantes, instrumentos, ensaios, confirmações, presença, empréstimos e manutenções em uma aplicação web. A funcionalidade central será comparar, por tipo de instrumento, a demanda prevista para um ensaio com o estoque atualmente disponível.
 
-Uma confirmação representa intenção de participação e demanda por um tipo de instrumento. Ela não reserva uma unidade física. Instrumentos emprestados ou em manutenção não entram na contagem disponível. Esses módulos fazem parte do escopo planejado e ainda não foram entregues nesta versão.
+Uma confirmação representa intenção de participação e demanda por um tipo de instrumento. Ela não reserva uma unidade física. Instrumentos emprestados ou em manutenção não entram na contagem disponível. Confirmações, presença, empréstimos, manutenções e comparação de demanda fazem parte das próximas Sprints. O cadastro e a consulta do estoque já estão disponíveis.
 
 ## Documentação
 
@@ -18,16 +18,14 @@ Uma confirmação representa intenção de participação e demanda por um tipo 
 
 ## Versão atual
 
-| Área | Situação em 06/11/2026 |
+| Área | Situação em 11/11/2026 |
 | --- | --- |
-| Backend e banco | Base Express e pool PostgreSQL implementados; endpoint de saúde consulta o banco |
-| Usuários e perfis | Modelo, scripts e contas fictícias de Diretoria e Integrante implementados |
-| Autenticação da API | Login, consulta de sessão, logout e middlewares de permissão implementados e testados |
-| Frontend | Base React, navegação, componentes e cliente HTTP implementados |
-| Tela de acesso integrada | Em desenvolvimento na SCRUM-24 |
-| Ensaios, estoque e demais funcionalidades | Pendentes de implementação e integração |
-
-O fluxo completo de acesso pela interface será validado após a entrega da SCRUM-24. Os resultados atuais dos testes do backend não substituem essa verificação.
+| Backend e banco | API Express e PostgreSQL com usuários, sessões, ensaios, tipos e unidades |
+| Acesso e sessão | Login e logout pela interface, restauração, expiração e permissões por perfil |
+| Ensaios | Agenda, cadastro, edição e cancelamento; integrantes consultam |
+| Instrumentos e estoque | Tipos e unidades, filtros, situações e disponibilidade por tipo |
+| Integração | Fluxos com navegador, API e banco real; resultados em Requisitos e entregas |
+| Próximas entregas | Integrantes, confirmações, presença, empréstimos, manutenção e comparação de demanda |
 
 ## Tecnologias
 
@@ -57,7 +55,7 @@ Cada responsável acompanha a integração da sua área com Pedro e contribui co
 
 ## Desenvolvimento
 
-A Sprint 1 organizou repositório, tecnologias, escopo e backlog. Na **Sprint 2, de 04 a 11/11/2026**, selecionamos acesso ao sistema, ensaios e estoque. As histórias só serão concluídas depois da integração entre interface, API e banco e da conferência dos critérios de aceite.
+A Sprint 1 organizou repositório, tecnologias, escopo e backlog. Na **Sprint 2, de 04 a 11/11/2026**, selecionamos acesso ao sistema, ensaios e estoque. A integração entre interface, API e banco e os critérios de aceite foram conferidos; os resultados estão em Requisitos e entregas.
 
 - [Repositório](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias).
 - [Quadro e backlog no Jira](https://pds20262-g14.atlassian.net/jira/software/projects/SCRUM/boards/1/backlog).
