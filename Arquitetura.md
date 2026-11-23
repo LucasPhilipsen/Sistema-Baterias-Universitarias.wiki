@@ -2,35 +2,35 @@
 
 [Início](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/wiki/Home) · [Execução local](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/wiki/Execucao-local) · [Requisitos e entregas](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/wiki/Requisitos-e-entregas)
 
-**Versão documentada: 11/11/2026.** Interface, API e PostgreSQL integram autenticação, ensaios e estoque. O backend usa classes de entidades, serviços, repositórios e controllers.
+**Versão documentada em 23/11/2026.** A interface React usa a API Express e o PostgreSQL para acesso, integrantes, ensaios, estoque, confirmações, empréstimos e demanda. O backend organiza o domínio em classes de entidades, serviços, repositórios e controllers.
 
 ## Componentes
 
 ```mermaid
 flowchart TB
-  UI["React: acesso, agenda e estoque"] -->|"session.request /api"| R["Express: autenticação e autorização"]
-  R --> C["Controllers de acesso, ensaios e estoque"]
+  UI["React: páginas e sessão"] -->|"session.request /api"| R["Express: autenticação e autorização"]
+  R --> C["Controllers dos módulos"]
   C --> S["Serviços e entidades de domínio"]
   S --> P["Repositórios SQL parametrizados / pg"]
-  P --> DB[("PostgreSQL: usuarios, sessoes, ensaios, tipos_instrumentos e instrumentos")]
+  P --> DB[("PostgreSQL: acesso, agenda, estoque, confirmações e empréstimos")]
 ```
 
-No desenvolvimento, o Vite encaminha `/api` para o backend em `http://localhost:3000`. As páginas usam o cliente autenticado compartilhado. Consultas são permitidas aos dois perfis; alterações exigem diretoria também na API.
+No desenvolvimento, o Vite encaminha `/api` para o backend em `http://localhost:3000`. As páginas usam o cliente autenticado compartilhado. Cadastro e edição de integrantes, gestão da agenda, movimentação de empréstimos e consulta de demanda exigem diretoria. Uma conta autenticada pode alterar a própria confirmação. Integrantes consultam o próprio histórico de empréstimos.
 
 ## Organização dos arquivos
 
 | Local | Responsabilidade |
 | --- | --- |
-| `frontend/src/App.jsx` | Layout, navegação e rotas protegidas de ensaios e estoque |
+| `frontend/src/App.jsx` | Layout, navegação e rotas protegidas |
 | `frontend/src/components/` | Componentes visuais compartilhados |
 | `frontend/src/services/http.js` | Requisições e respostas JSON |
 | `backend/server.js` | Inicialização do servidor |
 | `backend/src/app.js` | Configuração do Express e registro das rotas |
 | `backend/src/routes/` | Endereços e sequência dos middlewares/controllers |
 | `backend/src/controllers/` | Leitura da requisição e montagem da resposta |
-| `backend/src/services/` | Regras de autenticação, ensaios, tipos, unidades e estoque |
+| `backend/src/services/` | Regras de negócio dos módulos |
 | `backend/src/repositories/` | Consultas SQL parametrizadas |
-| `backend/src/entities/` | Entidades `Usuario`, `Ensaio`, `TipoInstrumento` e `Instrumento` |
+| `backend/src/entities/` | Entidades do domínio, como `Usuario`, `Ensaio`, `Instrumento`, `Confirmacao` e `Emprestimo` |
 | `backend/src/config/` | Ambiente, conexão e composição dos serviços |
 | `database/` | Scripts de estrutura, dados fictícios e testes SQL |
 
@@ -107,10 +107,12 @@ O navegador guarda o cookie `bateria_sessao` e o enviará nas requisições segu
 | `ensaios` | Instante, local, descrição e situação | Data com fuso; cancelamento mantém o registro e impede edição |
 | `tipos_instrumentos` | Nome do tipo | Unicidade sem diferenciar maiúsculas/minúsculas |
 | `instrumentos` | Tipo, identificação, situação e observações | Identificação global única, chave estrangeira e situações controladas |
+| `confirmacoes` | Usuário, ensaio, tipo e datas | Um registro por usuário e ensaio. `cancelado_em` nulo identifica a confirmação ativa. |
+| `emprestimos` | Usuário, unidade, retirada e devolução | O índice único parcial permite um empréstimo aberto por unidade. |
 
 Uma sessão dura oito horas. O token original fica no cookie; o banco armazena seu hash SHA-256. Senhas são conferidas com scrypt, salt próprio e comparação por `timingSafeEqual`. O cookie usa `HttpOnly`, `SameSite=Lax` e `Secure` quando o ambiente é de produção.
 
-Os middlewares verificam autenticação, perfil de diretoria e acesso ao próprio usuário. Os responsáveis pelos próximos módulos deverão aplicá-los às suas rotas e conferir a propriedade dos recursos em seus serviços. Uma confirmação ou empréstimo, por exemplo, exige verificar a quem o registro pertence.
+Os middlewares verificam sessão e perfil. As confirmações usam o usuário da sessão para localizar a própria participação. No histórico de empréstimos, a API usa esse mesmo usuário para filtrar os registros de integrantes.
 
 ## Classes dos módulos
 
@@ -120,6 +122,10 @@ Os middlewares verificam autenticação, perfil de diretoria e acesso ao própri
 | Tipos | TipoInstrumento, TipoInstrumentoService, TipoInstrumentoRepository e TipoInstrumentoController |
 | Unidades | Instrumento, InstrumentoService, InstrumentoRepository e InstrumentoController |
 | Resumo do estoque | EstoqueService, EstoqueController e agregações do InstrumentoRepository |
+| Integrantes | IntegranteController, IntegranteService e UsuarioRepository |
+| Confirmações | ConfirmacaoController, ConfirmacaoService, ConfirmacaoRepository e Confirmacao |
+| Empréstimos | EmprestimoController, EmprestimoService, EmprestimoRepository e Emprestimo |
+| Demanda | DemandaController, DemandaService, DemandaRepository e ItemDemanda |
 
 Controllers recebem HTTP; serviços aplicam regras; entidades validam o domínio e
 repositórios persistem os dados. Atualizações de ensaios e troca de tipo de unidade
@@ -127,13 +133,17 @@ usam transação e bloqueio da linha para conferir a situação atual. Unidades
 emprestadas ou em manutenção não podem trocar de tipo. Somente disponíveis entram
 na contagem disponível; tipos zerados também aparecem.
 
-A interface interpreta e apresenta ensaios em America/Sao_Paulo; API e banco
-trabalham com o instante e a API devolve UTC. Confirmar participação e registrar
-presença são funcionalidades futuras, distintas do cadastro de ensaios.
+A interface apresenta os horários em America/Sao_Paulo. A API devolve instantes em UTC.
+
+A confirmação usa a restrição única de usuário e ensaio. O cancelamento registra a data e uma nova confirmação reaproveita o mesmo ID. A retirada e a devolução bloqueiam a linha da unidade e atualizam o empréstimo e a situação do estoque na mesma transação. A demanda agrega as confirmações ativas e as unidades com situação `DISPONIVEL` por tipo.
 
 ## Referências da implementação
 
 - [Código do backend](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/tree/main/backend/src).
 - [Contrato de autenticação e integração](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/blob/main/docs/autenticacao.md).
 - [Scripts de banco](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/tree/main/database).
+- [Contrato de integrantes](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/blob/main/docs/contrato-integrantes.md).
+- [Contrato de confirmações](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/blob/main/docs/contrato-confirmacoes.md).
+- [Contrato de empréstimos](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/blob/main/docs/contrato-emprestimos.md).
+- [Contrato de demanda](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/blob/main/docs/contrato-demanda.md).
 - [PR #7 — autenticação e autorização](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/pull/7).

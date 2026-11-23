@@ -2,7 +2,7 @@
 
 [Início](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/wiki/Home) · [Arquitetura](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/wiki/Arquitetura) · [Requisitos e entregas](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/wiki/Requisitos-e-entregas)
 
-As instruções correspondem à entrega integrada da Sprint 2, em 11/11/2026. Os exemplos usam **PowerShell**, Node.js 24 LTS e PostgreSQL 18 local. Login, agenda e estoque funcionam pela interface e pela API.
+As instruções correspondem à entrega integrada da Sprint 3, conferida em 23/11/2026. Os exemplos usam **PowerShell**, Node.js 24 LTS e PostgreSQL 18 local.
 
 ## 1. Obter o projeto
 
@@ -25,6 +25,8 @@ psql -X -h localhost -p 5432 -U postgres -d bateria_db -v ON_ERROR_STOP=1 -f dat
 psql -X -h localhost -p 5432 -U postgres -d bateria_db -v ON_ERROR_STOP=1 -f database/002-criar-sessoes.sql
 psql -X -h localhost -p 5432 -U postgres -d bateria_db -v ON_ERROR_STOP=1 -f database/003-criar-ensaios.sql
 psql -X -h localhost -p 5432 -U postgres -d bateria_db -v ON_ERROR_STOP=1 -f database/004-criar-instrumentos.sql
+psql -X -h localhost -p 5432 -U postgres -d bateria_db -v ON_ERROR_STOP=1 -f database/005-criar-confirmacoes.sql
+psql -X -h localhost -p 5432 -U postgres -d bateria_db -v ON_ERROR_STOP=1 -f database/006-criar-emprestimos.sql
 psql -X -h localhost -p 5432 -U postgres -d bateria_db -v ON_ERROR_STOP=1 -f database/seeds/001-usuarios-desenvolvimento.sql
 ```
 
@@ -118,7 +120,12 @@ npm ci
 npm run dev
 ```
 
-Abra o endereço informado pelo Vite, normalmente `http://localhost:5173`. Entre com uma das contas de demonstração. Em ensaios, a diretoria cadastra, edita e cancela; em instrumentos, cadastra tipos e unidades e consulta o estoque. Integrantes consultam e filtram os dois módulos. Recarregue para conferir a persistência.
+Abra o endereço informado pelo Vite, normalmente `http://localhost:5173`, e entre com uma conta de demonstração.
+
+1. Como diretoria, cadastre um integrante, um ensaio, um tipo de instrumento e uma unidade disponível.
+2. Entre com a conta de integrante, abra a agenda e confirme a participação escolhendo o tipo cadastrado.
+3. Volte à conta de diretoria, abra **Demanda e disponibilidade** e selecione o ensaio. Em **Empréstimos**, registre uma retirada para o integrante e a unidade cadastrados.
+4. Atualize a comparação para conferir a redução na disponibilidade. Registre a devolução e atualize o painel novamente. O responsável pode consultar o próprio histórico pelo menu **Empréstimos**.
 
 O proxy do Vite encaminha `/api` para `http://localhost:3000`. O backend precisa estar em execução nessa porta para as chamadas da interface. Se a porta do backend mudar, ajuste também o destino do proxy.
 
@@ -136,7 +143,7 @@ Na pasta `backend/`:
 npm test
 ```
 
-A suíte padrão verifica entidade, hashes, contrato HTTP, sessão e permissões. Os testes HTTP de autenticação usam repositórios em memória. O teste do endpoint de saúde aceita banco disponível ou indisponível; sua aprovação, isoladamente, não comprova conexão com o banco. As três integrações PostgreSQL do backend ficam separadas e aparecem como ignoradas na execução padrão.
+A suíte padrão verifica entidade, hashes, contrato HTTP, sessão e permissões. Os testes HTTP de autenticação usam repositórios em memória. O teste do endpoint de saúde aceita banco disponível ou indisponível; sua aprovação, isoladamente, não comprova conexão com o banco. As integrações PostgreSQL do backend são habilitadas separadamente e aparecem como ignoradas na execução padrão.
 
 Na pasta `frontend/`:
 
@@ -144,7 +151,7 @@ Na pasta `frontend/`:
 npm test
 ```
 
-Os 33 testes unitários cobrem sessão, cliente HTTP, permissões e validações. Para o navegador, instale as dependências do backend e use, em frontend/:
+Os testes unitários cobrem sessão, cliente HTTP, permissões e validações dos módulos. Para o navegador, instale as dependências do backend e use, em frontend/:
 
 ```powershell
 $env:PLAYWRIGHT_CHANNEL = 'chrome'
@@ -171,6 +178,8 @@ try {
 
 Para repetir, prepare outro banco vazio. O teste recusa nomes fora do prefixo e falha se as tabelas já existirem. Os testes SQL de usuários têm instruções próprias no [README do banco](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/blob/main/database/README.md).
 
+Os testes com PostgreSQL de confirmações, empréstimos e demanda têm instruções próprias e usam bancos descartáveis. Consulte [confirmações](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/blob/main/docs/contrato-confirmacoes.md), [empréstimos](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/blob/main/docs/contrato-emprestimos.md) e [demanda](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/blob/main/docs/contrato-demanda.md).
+
 ## Problemas frequentes
 
 | Situação | Conferir |
@@ -181,5 +190,7 @@ Para repetir, prepare outro banco vazio. O teste recusa nomes fora do prefixo e 
 | Credenciais de demonstração recusadas | Aplicação do seed e eventual alteração anterior da conta |
 | Resposta `403 ORIGEM_INVALIDA` no navegador | Uso de `/api` pelo proxy, na mesma origem da interface |
 | Agenda ou estoque falham por falta de tabelas | Aplicação dos scripts `003` e `004` no banco correto |
+| Confirmações ou demanda falham por falta de tabela | Aplicação do script `005` |
+| Empréstimos falham por falta de tabela | Aplicação do script `006` |
 
 A execução conjunta com PostgreSQL usa banco vazio e descartável com prefixo `bateria_frontend_estoque_test_`, `NODE_ENV=test` e `ESTOQUE_E2E_POSTGRES=1`. Configure `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` e `DB_PASSWORD` no ambiente e execute `npm run test:e2e` em frontend/. Os scripts `001` a `004` e as contas fictícias são aplicados pelo servidor de testes. Não use o banco de trabalho; uma nova rodada exige outro banco vazio. Os comandos completos estão no [guia do frontend](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/blob/main/frontend/README.md#conferência-conjunta--scrum-29-scrum-33-e-scrum-34).
