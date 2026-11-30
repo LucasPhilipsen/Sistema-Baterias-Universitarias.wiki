@@ -2,13 +2,13 @@
 
 **Processo de Desenvolvimento de Software · Professora Fabíola · Grupo 14**
 
-Esta Wiki acompanha o desenvolvimento do nosso sistema. A referência atual é a entrega da Sprint 3, conferida em **23/11/2026**. A versão inclui integrantes, confirmações por instrumento, empréstimos e o painel de demanda, além do acesso, da agenda e do estoque.
+Esta Wiki reúne o relatório final do sistema e as evidências das quatro Sprints. A versão documentada foi consolidada em **30/11/2026**, com a regressão final integrada à `main` no commit [`63e9665`](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/commit/63e9665116df90e3130c02bb2c4c3f6c5239674d).
 
 ## Proposta
 
-O sistema reúne integrantes, instrumentos, ensaios, confirmações e empréstimos. O painel compara, por tipo de instrumento, as confirmações de um ensaio com o estoque disponível no momento da consulta.
+O sistema reúne integrantes, instrumentos, ensaios, confirmações, presenças, empréstimos e manutenções. O painel compara, por tipo de instrumento, as confirmações de um ensaio com o estoque disponível no momento da consulta.
 
-A confirmação registra a intenção de participar usando um tipo de instrumento. A retirada de uma unidade é registrada em empréstimos, que atualiza o estoque. O painel conta apenas unidades disponíveis. Presença e manutenção estão previstas para a Sprint 4.
+A confirmação registra a intenção de participar com um tipo de instrumento. A diretoria registra quem compareceu pela lista de presença. Empréstimos e manutenções alteram a disponibilidade das unidades, e o painel conta apenas as unidades disponíveis.
 
 ## Documentação
 
@@ -16,14 +16,15 @@ A [Arquitetura](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitaria
 
 ## Versão atual
 
-| Área | Situação em 23/11/2026 |
+| Área | Entrega integrada |
 | --- | --- |
 | Acesso | Login, logout, restauração de sessão e permissões por perfil |
 | Integrantes | Diretoria cadastra, consulta e edita integrantes |
 | Agenda | Diretoria administra ensaios. Usuários consultam e gerenciam a própria confirmação por tipo de instrumento. |
 | Estoque e empréstimos | Tipos, unidades e disponibilidade. Diretoria registra retiradas e devoluções. Integrantes consultam o próprio histórico. |
 | Demanda | Diretoria compara confirmados, disponíveis e falta por tipo de instrumento |
-| Próximas entregas | Presença, manutenção e validação final |
+| Presença | Diretoria consulta o histórico e marca comparecimento ou ausência por integrante e ensaio. |
+| Manutenção | Diretoria abre e encerra manutenções por unidade. O estoque reflete a situação e o histórico é preservado. |
 
 ## Tecnologias
 
@@ -53,10 +54,10 @@ Cada responsável acompanha a integração da sua área com Pedro e contribui co
 
 ## Desenvolvimento
 
-A Sprint 1 organizou repositório, tecnologias, escopo e backlog. A Sprint 2 integrou acesso ao sistema, ensaios e estoque. A Sprint 3 integrou integrantes, confirmações, empréstimos e demanda. Os resultados de ambas estão em [Requisitos e entregas](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/wiki/Requisitos-e-entregas).
+A Sprint 1 organizou repositório, tecnologias, escopo e backlog. A Sprint 2 integrou acesso ao sistema, ensaios e estoque. A Sprint 3 integrou integrantes, confirmações, empréstimos e demanda. A Sprint 4 entregou presença, manutenção e a regressão do fluxo completo. As evidências das quatro Sprints estão em [Requisitos e entregas](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/wiki/Requisitos-e-entregas).
 
 - [Repositório](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias).
 - [Quadro e backlog no Jira](https://pds20262-g14.atlassian.net/jira/software/projects/SCRUM/boards/1/backlog).
 - [Orientações de contribuição](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/blob/main/CONTRIBUTING.md).
 
-A Wiki será atualizada conforme as entregas forem integradas. Os estados operacionais das tarefas continuam sendo acompanhados no Jira.
+O [relatório da regressão final](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/blob/63e9665116df90e3130c02bb2c4c3f6c5239674d/docs/scrum-62-validacao.md) reúne o fluxo pela API e a demonstração no navegador com PostgreSQL real.

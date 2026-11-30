@@ -2,7 +2,7 @@
 
 [Início](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/wiki/Home) · [Execução local](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/wiki/Execucao-local) · [Requisitos e entregas](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/wiki/Requisitos-e-entregas)
 
-**Versão documentada em 23/11/2026.** A interface React usa a API Express e o PostgreSQL para acesso, integrantes, ensaios, estoque, confirmações, empréstimos e demanda. O backend organiza o domínio em classes de entidades, serviços, repositórios e controllers.
+**Versão documentada em 30/11/2026.** A interface React usa a API Express e o PostgreSQL para acesso, integrantes, ensaios, estoque, confirmações, presença, empréstimos, manutenção e demanda. O backend organiza o domínio em classes de entidades, serviços, repositórios e controllers.
 
 ## Componentes
 
@@ -12,10 +12,10 @@ flowchart TB
   R --> C["Controllers dos módulos"]
   C --> S["Serviços e entidades de domínio"]
   S --> P["Repositórios SQL parametrizados / pg"]
-  P --> DB[("PostgreSQL: acesso, agenda, estoque, confirmações e empréstimos")]
+  P --> DB[("PostgreSQL 18: cadastro, agenda, presenças e movimentações de estoque")]
 ```
 
-No desenvolvimento, o Vite encaminha `/api` para o backend em `http://localhost:3000`. As páginas usam o cliente autenticado compartilhado. Cadastro e edição de integrantes, gestão da agenda, movimentação de empréstimos e consulta de demanda exigem diretoria. Uma conta autenticada pode alterar a própria confirmação. Integrantes consultam o próprio histórico de empréstimos.
+No desenvolvimento, o Vite encaminha `/api` para o backend em `http://localhost:3000`. As páginas usam o cliente autenticado compartilhado. Cadastro e edição de integrantes, gestão da agenda, movimentação de empréstimos, consulta de demanda, controle de presença e manutenção exigem diretoria. Uma conta autenticada pode alterar a própria confirmação. Integrantes consultam o próprio histórico de empréstimos.
 
 ## Organização dos arquivos
 
@@ -30,7 +30,7 @@ No desenvolvimento, o Vite encaminha `/api` para o backend em `http://localhost:
 | `backend/src/controllers/` | Leitura da requisição e montagem da resposta |
 | `backend/src/services/` | Regras de negócio dos módulos |
 | `backend/src/repositories/` | Consultas SQL parametrizadas |
-| `backend/src/entities/` | Entidades do domínio, como `Usuario`, `Ensaio`, `Instrumento`, `Confirmacao` e `Emprestimo` |
+| `backend/src/entities/` | Entidades do domínio, como `Usuario`, `Ensaio`, `Instrumento`, `Confirmacao`, `Emprestimo`, `Presenca` e `Manutencao` |
 | `backend/src/config/` | Ambiente, conexão e composição dos serviços |
 | `database/` | Scripts de estrutura, dados fictícios e testes SQL |
 
@@ -109,6 +109,8 @@ O navegador guarda o cookie `bateria_sessao` e o enviará nas requisições segu
 | `instrumentos` | Tipo, identificação, situação e observações | Identificação global única, chave estrangeira e situações controladas |
 | `confirmacoes` | Usuário, ensaio, tipo e datas | Um registro por usuário e ensaio. `cancelado_em` nulo identifica a confirmação ativa. |
 | `emprestimos` | Usuário, unidade, retirada e devolução | O índice único parcial permite um empréstimo aberto por unidade. |
+| `presencas` | Ensaio, integrante, comparecimento e horário | A chave `(ensaio_id, usuario_id)` garante um registro por integrante e ensaio. |
+| `manutencoes` | Unidade, motivo, abertura e encerramento | O índice único parcial permite uma manutenção aberta por unidade. |
 
 Uma sessão dura oito horas. O token original fica no cookie; o banco armazena seu hash SHA-256. Senhas são conferidas com scrypt, salt próprio e comparação por `timingSafeEqual`. O cookie usa `HttpOnly`, `SameSite=Lax` e `Secure` quando o ambiente é de produção.
 
@@ -125,6 +127,8 @@ Os middlewares verificam sessão e perfil. As confirmações usam o usuário da 
 | Integrantes | IntegranteController, IntegranteService e UsuarioRepository |
 | Confirmações | ConfirmacaoController, ConfirmacaoService, ConfirmacaoRepository e Confirmacao |
 | Empréstimos | EmprestimoController, EmprestimoService, EmprestimoRepository e Emprestimo |
+| Presença | PresencaController, PresencaService, PresencaRepository e Presenca |
+| Manutenção | ManutencaoController, ManutencaoService, ManutencaoRepository e Manutencao |
 | Demanda | DemandaController, DemandaService, DemandaRepository e ItemDemanda |
 
 Controllers recebem HTTP; serviços aplicam regras; entidades validam o domínio e
@@ -135,7 +139,11 @@ na contagem disponível; tipos zerados também aparecem.
 
 A interface apresenta os horários em America/Sao_Paulo. A API devolve instantes em UTC.
 
-A confirmação usa a restrição única de usuário e ensaio. O cancelamento registra a data e uma nova confirmação reaproveita o mesmo ID. A retirada e a devolução bloqueiam a linha da unidade e atualizam o empréstimo e a situação do estoque na mesma transação. A demanda agrega as confirmações ativas e as unidades com situação `DISPONIVEL` por tipo.
+A confirmação usa a restrição única de usuário e ensaio. O cancelamento registra a data e uma nova confirmação reaproveita o mesmo ID. A lista de presença reúne todos os integrantes, com **Presente**, **Ausente** ou **Sem marcação**. A gravação atualiza apenas `presencas`, preservando a confirmação. O bloqueio da linha do ensaio coordena a gravação com o cancelamento. Em um ensaio cancelado, a diretoria pode consultar o histórico.
+
+Retirada, devolução, abertura e encerramento de manutenção bloqueiam a mesma linha de `instrumentos`. Cada operação grava o histórico e atualiza a situação da unidade na mesma transação. Unidades emprestadas precisam ser devolvidas para entrar em manutenção. Ao encerrar uma manutenção, a unidade volta a `DISPONIVEL`.
+
+A demanda agrupa as confirmações com `cancelado_em IS NULL` e as unidades `DISPONIVEL` por tipo. A falta é `max(0, confirmados - disponíveis)`. As consultas seguintes refletem as movimentações gravadas.
 
 ## Referências da implementação
 
@@ -146,4 +154,6 @@ A confirmação usa a restrição única de usuário e ensaio. O cancelamento re
 - [Contrato de confirmações](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/blob/main/docs/contrato-confirmacoes.md).
 - [Contrato de empréstimos](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/blob/main/docs/contrato-emprestimos.md).
 - [Contrato de demanda](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/blob/main/docs/contrato-demanda.md).
+- [Contrato de presença](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/blob/main/docs/contrato-presencas.md).
+- [Contrato de manutenção](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/blob/main/docs/contrato-manutencoes.md).
 - [PR #7 — autenticação e autorização](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/pull/7).

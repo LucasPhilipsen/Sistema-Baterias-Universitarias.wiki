@@ -2,7 +2,16 @@
 
 [Início](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/wiki/Home) · [Arquitetura](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/wiki/Arquitetura) · [Execução local](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/wiki/Execucao-local)
 
-**Referência em 23/11/2026, `main` em `daa8ece`.** O relatório registra as entregas até a Sprint 3 e a integração com API Express e PostgreSQL 18. Os estados das histórias e subtarefas ficam no Jira.
+**Relatório final consolidado em 30/11/2026, na `main` em [`63e9665`](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/commit/63e9665116df90e3130c02bb2c4c3f6c5239674d).** As evidências incluem as entregas das quatro Sprints e os testes de integração com API Express e PostgreSQL 18. O Jira registra os estados das histórias e subtarefas.
+
+## Resumo das quatro Sprints
+
+| Sprint | Resultado | Evidência principal |
+| --- | --- | --- |
+| 1 | Repositório, tecnologias, escopo e backlog organizados | [Estrutura inicial](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/pull/2) e [quadro no Jira](https://pds20262-g14.atlassian.net/jira/software/projects/SCRUM/boards/1/backlog) |
+| 2 | Acesso por perfil, agenda de ensaios e instrumentos e estoque integrados | [Validação da integração](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/blob/63e9665116df90e3130c02bb2c4c3f6c5239674d/docs/integracao-sprint-2.md) |
+| 3 | Cadastro de integrantes, confirmações por instrumento, empréstimos e painel de demanda integrados | [Resultados da Sprint 3](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/wiki/Requisitos-e-entregas#validação-da-sprint-3) |
+| 4 | Presença, manutenção e regressão do fluxo completo | [Presença](https://pds20262-g14.atlassian.net/browse/SCRUM-56), [manutenção](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/pull/33) e [regressão final](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/pull/34) |
 
 ## Funcionalidades
 
@@ -13,12 +22,12 @@
 | [SCRUM-12 — Ensaios](https://pds20262-g14.atlassian.net/browse/SCRUM-12) | Criar, editar, consultar e cancelar ensaios | Implementado e validado; integrantes consultam e diretoria administra |
 | [SCRUM-13 — Instrumentos e estoque](https://pds20262-g14.atlassian.net/browse/SCRUM-13) | Tipos, unidades, filtros e disponibilidade | Integrado e validado. Retirada e devolução atualizam automaticamente a disponibilidade. |
 | [SCRUM-14 — Confirmações](https://pds20262-g14.atlassian.net/browse/SCRUM-14) | Confirmar, trocar o tipo, cancelar e reconfirmar na agenda | Integrado e validado, incluindo concorrência e permissões |
-| [SCRUM-15 — Presença](https://pds20262-g14.atlassian.net/browse/SCRUM-15) | Registrar comparecimento separado da confirmação | Planejado |
+| [SCRUM-15 — Presença](https://pds20262-g14.atlassian.net/browse/SCRUM-15) | Registrar comparecimento separado da confirmação | Integrado e validado com persistência, permissões e histórico de ensaio cancelado |
 | [SCRUM-16 — Empréstimos](https://pds20262-g14.atlassian.net/browse/SCRUM-16) | Retirada, devolução e histórico | Integrado e validado com estoque e histórico por perfil |
-| [SCRUM-17 — Manutenção](https://pds20262-g14.atlassian.net/browse/SCRUM-17) | Abertura, encerramento e atualização da disponibilidade | Planejado |
+| [SCRUM-17 — Manutenção](https://pds20262-g14.atlassian.net/browse/SCRUM-17) | Abertura, encerramento e atualização da disponibilidade | Integrado e validado com histórico, estoque, empréstimos e demanda |
 | [SCRUM-18 — Demanda e disponibilidade](https://pds20262-g14.atlassian.net/browse/SCRUM-18) | Comparar confirmações com unidades disponíveis | Integrado e validado no painel da diretoria |
 
-O painel calcula a falta por tipo como `max(0, confirmados - disponíveis)`. A confirmação registra a intenção por tipo de instrumento. A disponibilidade muda quando a diretoria registra a retirada ou a devolução de uma unidade.
+O painel calcula a falta por tipo como `max(0, confirmados - disponíveis)`. A confirmação registra a intenção por tipo de instrumento. A disponibilidade muda quando a diretoria registra uma retirada, devolve uma unidade, abre uma manutenção ou a encerra. A presença efetiva é registrada em separado da confirmação prevista.
 
 ## Entregas integradas
 
@@ -39,6 +48,9 @@ O painel calcula a falta por tipo como `max(0, confirmados - disponíveis)`. A c
 | Confirmações — SCRUM-14 | [Modelagem no PR #18](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/pull/18), [API no PR #25](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/pull/25), [concorrência no PR #26](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/pull/26) e [agenda no PR #22](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/pull/22) |
 | Empréstimos — SCRUM-16 | [Modelagem no PR #17](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/pull/17), [API no PR #24](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/pull/24) e [interface no PR #23](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/pull/23) |
 | Demanda — SCRUM-18 | [Contrato no PR #19](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/pull/19), [API no PR #21](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/pull/21) e [painel no PR #20](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/pull/20) |
+| Presença — SCRUM-15 | [Modelagem no PR #27](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/pull/27), [API no PR #32](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/pull/32), [agenda no PR #30](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/pull/30) e [validação no Jira](https://pds20262-g14.atlassian.net/browse/SCRUM-56) |
+| Manutenção — SCRUM-17 | [Modelagem no PR #28](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/pull/28), [API no PR #29](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/pull/29), [interface no PR #31](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/pull/31) e [validação no PR #33](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/pull/33) |
+| Regressão final — SCRUM-62 | [Teste e relatório no PR #34](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/pull/34) |
 
 ## Validação da Sprint 2
 
@@ -100,6 +112,30 @@ A diretoria retirou e devolveu uma unidade pela tela. O histórico persistiu ap�
 
 O painel também exibiu um tipo zerado e excluiu uma unidade em manutenção preparada como dado fictício. Um integrante recebeu `403` ao tentar abrir a demanda. Após expirar a sessão da diretoria no PostgreSQL, a API retornou `401` e a tela pediu um novo login. [Validação no Jira](https://pds20262-g14.atlassian.net/browse/SCRUM-51)
 
-## Próxima Sprint
+## Validação da Sprint 4
 
-Presença, manutenção e validação final seguem nas histórias correspondentes. A operação de manutenção e seus efeitos serão conferidos na [SCRUM-17](https://pds20262-g14.atlassian.net/browse/SCRUM-17). A [SCRUM-19](https://pds20262-g14.atlassian.net/browse/SCRUM-19) reúne a preparação da entrega final.
+### Presença — SCRUM-56
+
+A conferência de 30/11/2026 usou Chrome, Node.js 24.19.0, API Express e PostgreSQL 18.3. A diretoria marcou presença, repetiu a marcação sem mudar o horário e corrigiu para ausência. A marcação persistiu após recarga, a API devolveu `403` para consulta e gravação por integrante e o histórico ficou disponível após o cancelamento. A confirmação antecipada foi preservada. Gravações concorrentes deixaram um único registro por integrante e ensaio. [Resultado no Jira](https://pds20262-g14.atlassian.net/browse/SCRUM-56)
+
+### Manutenção — SCRUM-60
+
+A abertura e o encerramento refletiram no estoque e na demanda. Com cinco confirmações de Caixa e quatro unidades disponíveis, a falta passou de 1 para 2 após a abertura e voltou a 1 após o encerramento. Foram conferidos o histórico, as permissões e 30 disputas entre manutenção e empréstimo. Nas disputas, a situação da unidade permaneceu coerente com os registros ativos. [Relatório da SCRUM-60](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/blob/63e9665116df90e3130c02bb2c4c3f6c5239674d/docs/scrum-60-validacao.md)
+
+### Regressão final — SCRUM-62
+
+O relatório de 30/11/2026 registra nove etapas pela API com PostgreSQL 18.6. A revisão repetiu o teste com PostgreSQL 18.3 na composição publicada na `main`. As nove etapas passaram, assim como **102 testes da suíte padrão do backend**, **59 testes do frontend** e o build. As 11 integrações opcionais ficaram ignoradas na suíte padrão do backend. O teste dedicado da regressão foi executado à parte com o banco real. [Relatório da SCRUM-62](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/blob/63e9665116df90e3130c02bb2c4c3f6c5239674d/docs/scrum-62-validacao.md)
+
+| Fluxo conferido | Resultado |
+| --- | --- |
+| Acesso, integrantes, agenda e estoque | Login por perfil, gestão de integrantes, cadastro de ensaio e de unidades, com permissões conferidas pela API |
+| Confirmações e demanda | O painel exibiu a falta por tipo, incluindo tipo sem unidades. Trocar o tipo, cancelar e reconfirmar atualizou a próxima consulta |
+| Empréstimos e manutenções | Na demonstração com duas confirmações e duas unidades, a falta foi de 0 para 2 após uma retirada e uma abertura de manutenção, e voltou a 0 após a devolução e o encerramento |
+| Presença e cancelamento | A diretoria registrou presença e ausência sem mudar confirmações. O cancelamento preservou o histórico e bloqueou novas marcações e a consulta da demanda para aquele ensaio |
+| Correções conferidas | Motivo composto só de U+0085 retorna `400 DADOS_INVALIDOS`. A demanda usa confirmações ativas identificadas por `cancelado_em IS NULL` |
+
+A demonstração começou com as contas fictícias. Os demais dados foram cadastrados pela interface e conferidos no PostgreSQL. Os testes da regressão rodaram em ambiente local descartável. Os cenários simulados das suítes de interface documentam reações a falhas e respostas fora do contrato. A evidência de persistência, permissões e movimentações vem dos cenários com API e banco reais. [Execução local](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/wiki/Execucao-local)
+
+O relatório final registra duas observações de texto. A lista de presença ainda exibe a indicação de fuso horário. A documentação anterior da demanda ainda descreve a consulta antiga e uma pendência já conferida na regressão. [Observações no relatório](https://github.com/LucasPhilipsen/Sistema-Baterias-Universitarias/blob/63e9665116df90e3130c02bb2c4c3f6c5239674d/docs/scrum-62-validacao.md#observações-encaminhadas)
+
+A preparação da apresentação e a entrega final são acompanhadas na [SCRUM-19](https://pds20262-g14.atlassian.net/browse/SCRUM-19).
